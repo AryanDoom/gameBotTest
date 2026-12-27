@@ -1,61 +1,31 @@
-<!doctype html>
-<meta charset="utf-8">
-<title>Snake</title>
-<style>
-body{background:#000;color:#bbb;font:16px monospace;text-align:center;margin:24px 0}
-canvas{border:2px solid #888;background:#000}
-h1{color:#ccc;font-size:22px;margin:0 0 12px;letter-spacing:2px}
-p{color:#777;margin:10px 0 0}b{color:#bbb}
-</style>
-<h1>SNAKE</h1>
-<canvas id="g" width="400" height="400"></canvas>
-<p>Score: <b id="s">0</b> &nbsp;|&nbsp; Length: <b id="l">3</b> &nbsp;|&nbsp; Arrows / WASD &nbsp;|&nbsp; R = restart</p>
+<!doctype html><meta charset="utf-8"><title>Snake</title>
+<style>body{background:#000;color:#bbb;font:16px monospace;text-align:center;margin:24px 0}canvas{border:2px solid #888;touch-action:none}h1{color:#ccc;font-size:22px;margin:0 0 12px;letter-spacing:2px}p{color:#777;margin:10px 0 0}b{color:#bbb}</style>
+<h1>SNAKE</h1><canvas id="g" width="400" height="400"></canvas>
+<p>Score: <b id="s">0</b> | Length: <b id="l">3</b> | Arrows/WASD/Swipe | R restart</p>
 <script>
-const X=document.getElementById('g').getContext('2d'),S=document.getElementById('s'),L=document.getElementById('l'),N=20,C=20;
-let snake,dir,next,food,score,alive,timer;
-function spawn(){
-  let p;
-  do{p=[Math.random()*N|0,Math.random()*N|0]}while(snake.some(s=>s[0]==p[0]&&s[1]==p[1]));
-  food=p;
-}
-function reset(){
-  snake=[[10,10],[9,10],[8,10]];dir=[1,0];next=[1,0];score=0;alive=1;spawn();upd();draw();
-  clearInterval(timer);timer=setInterval(step,130);
-}
-function upd(){S.textContent=score;L.textContent=snake.length}
-function die(){alive=0;clearInterval(timer);draw()}
-function step(){
-  dir=next;
-  const h=[snake[0][0]+dir[0],snake[0][1]+dir[1]];
-  const eat=h[0]==food[0]&&h[1]==food[1];
-  if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N)return die();
-  if(snake.some((s,i)=>s[0]==h[0]&&s[1]==h[1]&&i<(eat?snake.length:snake.length-1)))return die();
-  snake.unshift(h);
-  if(eat){score++;spawn()}else snake.pop();
-  upd();draw();
-}
+const X=g.getContext('2d'),S=s,L=l,N=20,C=20;let q,d,n,f,sc,alive,t;
+const $=()=>{X.fillStyle='#000';X.fillRect(0,0,400,400);X.strokeStyle='#222';X.beginPath();for(let i=C;i<400;i+=C)X.moveTo(i,0),X.lineTo(i,400),X.moveTo(0,i),X.lineTo(400,i);X.stroke()};
+function spawn(){let p;do p=[Math.random()*N|0,Math.random()*N|0];while(q.some(a=>a[0]==p[0]&&a[1]==p[1]));f=p}
+function upd(){S.textContent=sc;L.textContent=q.length}
 function draw(){
-  X.fillStyle='#000';X.fillRect(0,0,400,400);
-  X.strokeStyle='#222';X.lineWidth=1;X.beginPath();
-  for(let i=C;i<400;i+=C){X.moveTo(i,0);X.lineTo(i,400);X.moveTo(0,i);X.lineTo(400,i)}
-  X.stroke();
-  X.fillStyle='#e60000';X.beginPath();X.arc(food[0]*C+10,food[1]*C+10,7,0,7);X.fill();
-  snake.forEach((s,i)=>{X.fillStyle=i?'#006400':'#00a000';X.fillRect(s[0]*C+1,s[1]*C+1,C-2,C-2)});
-  if(!alive){
-    X.fillStyle='rgba(0,0,0,.7)';X.fillRect(0,0,400,400);
-    X.fillStyle='#ddd';X.font='bold 32px monospace';X.textAlign='center';
-    X.fillText('GAME OVER',200,185);
-    X.fillStyle='#999';X.font='18px monospace';
-    X.fillText('Score: '+score+'  Length: '+snake.length,200,220);
-    X.fillText('Press R to restart',200,250);
-  }
+ $();
+ X.fillStyle='#e60000';X.beginPath();X.arc(f[0]*C+10,f[1]*C+10,7,0,7);X.fill();
+ q.forEach((a,i)=>{X.fillStyle=i?'#006400':'#00a000';X.fillRect(a[0]*C+1,a[1]*C+1,18,18)});
+ if(!alive){X.fillStyle='rgba(0,0,0,.7)';X.fillRect(0,0,400,400);X.textAlign='center';X.fillStyle='#ddd';X.font='bold 32px monospace';X.fillText('GAME OVER',200,185);X.fillStyle='#999';X.font='18px monospace';X.fillText('Score: '+sc+'  Length: '+q.length,200,220);X.fillText('Press R to restart',200,250)}
 }
+function die(){alive=0;clearInterval(t);draw()}
+function step(){
+ d=n;const h=[q[0][0]+d[0],q[0][1]+d[1]],eat=h[0]==f[0]&&h[1]==f[1];
+ if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||q.some((a,i)=>a[0]==h[0]&&a[1]==h[1]&&i<(eat?q.length:q.length-1)))return die();
+ q.unshift(h);eat?(sc++,spawn()):q.pop();upd();draw();
+}
+function reset(){q=[[10,10],[9,10],[8,10]];d=n=[1,0];sc=0;alive=1;spawn();upd();draw();clearInterval(t);t=setInterval(step,120)}
 addEventListener('keydown',e=>{
-  const k=e.key.toLowerCase();
-  if(k=='r'||k=='enter'){if(!alive||k=='r')reset();return}
-  const m={arrowright:[1,0],arrowleft:[-1,0],arrowup:[0,-1],arrowdown:[0,1],d:[1,0],a:[-1,0],w:[0,-1],s:[0,1]},v=m[k];
-  if(!v||!alive)return;e.preventDefault();
-  if(v[0]!==-next[0]||v[1]!==-next[1])next=v;
+ const k=e.key.toLowerCase();if(k=='r'||(k=='enter'&&!alive))return reset();
+ const m={arrowright:[1,0],arrowleft:[-1,0],arrowup:[0,-1],arrowdown:[0,1],d:[1,0],a:[-1,0],w:[0,-1],s:[0,1]},v=m[k];
+ if(v&&alive){e.preventDefault();if(v[0]+n[0]||v[1]+n[1])n=v}
 });
+let sx,sy;g.ontouchstart=e=>{[sx,sy]=[e.touches[0].clientX,e.touches[0].clientY]};
+g.ontouchmove=e=>{e.preventDefault();const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;if(Math.abs(x)<24&&Math.abs(y)<24)return;const v=Math.abs(x)>Math.abs(y)?[x>0?1:-1,0]:[0,y>0?1:-1];if(v[0]+n[0]||v[1]+n[1])n=v;[sx,sy]=[e.touches[0].clientX,e.touches[0].clientY]};
 reset();
 </script>
