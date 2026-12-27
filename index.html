@@ -5,27 +5,57 @@
 body{background:#000;color:#bbb;font:16px monospace;text-align:center;margin:24px 0}
 canvas{border:2px solid #888;background:#000}
 h1{color:#ccc;font-size:22px;margin:0 0 12px;letter-spacing:2px}
-p{color:#777;margin:10px 0 0}
-b{color:#bbb}
+p{color:#777;margin:10px 0 0}b{color:#bbb}
 </style>
 <h1>SNAKE</h1>
 <canvas id="g" width="400" height="400"></canvas>
-<p>Direction: <b id="d">RIGHT</b> &nbsp;|&nbsp; Arrow keys / WASD</p>
+<p>Score: <b id="s">0</b> &nbsp;|&nbsp; Length: <b id="l">3</b> &nbsp;|&nbsp; Arrows / WASD &nbsp;|&nbsp; R = restart</p>
 <script>
-const c=document.getElementById('g').getContext('2d'),out=document.getElementById('d');
-let dir=[1,0],next=[1,0];
-const names={'1,0':'RIGHT','-1,0':'LEFT','0,-1':'UP','0,1':'DOWN'};
+const X=document.getElementById('g').getContext('2d'),S=document.getElementById('s'),L=document.getElementById('l'),N=20,C=20;
+let snake,dir,next,food,score,alive,timer;
+function spawn(){
+  let p;
+  do{p=[Math.random()*N|0,Math.random()*N|0]}while(snake.some(s=>s[0]==p[0]&&s[1]==p[1]));
+  food=p;
+}
+function reset(){
+  snake=[[10,10],[9,10],[8,10]];dir=[1,0];next=[1,0];score=0;alive=1;spawn();upd();draw();
+  clearInterval(timer);timer=setInterval(step,130);
+}
+function upd(){S.textContent=score;L.textContent=snake.length}
+function die(){alive=0;clearInterval(timer);draw()}
+function step(){
+  dir=next;
+  const h=[snake[0][0]+dir[0],snake[0][1]+dir[1]];
+  const eat=h[0]==food[0]&&h[1]==food[1];
+  if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N)return die();
+  if(snake.some((s,i)=>s[0]==h[0]&&s[1]==h[1]&&i<(eat?snake.length:snake.length-1)))return die();
+  snake.unshift(h);
+  if(eat){score++;spawn()}else snake.pop();
+  upd();draw();
+}
 function draw(){
-  c.fillStyle='#000';c.fillRect(0,0,400,400);
-  c.strokeStyle='#222';c.lineWidth=1;c.beginPath();
-  for(let i=20;i<400;i+=20){c.moveTo(i,0);c.lineTo(i,400);c.moveTo(0,i);c.lineTo(400,i)}
-  c.stroke();
+  X.fillStyle='#000';X.fillRect(0,0,400,400);
+  X.strokeStyle='#222';X.lineWidth=1;X.beginPath();
+  for(let i=C;i<400;i+=C){X.moveTo(i,0);X.lineTo(i,400);X.moveTo(0,i);X.lineTo(400,i)}
+  X.stroke();
+  X.fillStyle='#e60000';X.beginPath();X.arc(food[0]*C+10,food[1]*C+10,7,0,7);X.fill();
+  snake.forEach((s,i)=>{X.fillStyle=i?'#006400':'#00a000';X.fillRect(s[0]*C+1,s[1]*C+1,C-2,C-2)});
+  if(!alive){
+    X.fillStyle='rgba(0,0,0,.7)';X.fillRect(0,0,400,400);
+    X.fillStyle='#ddd';X.font='bold 32px monospace';X.textAlign='center';
+    X.fillText('GAME OVER',200,185);
+    X.fillStyle='#999';X.font='18px monospace';
+    X.fillText('Score: '+score+'  Length: '+snake.length,200,220);
+    X.fillText('Press R to restart',200,250);
+  }
 }
 addEventListener('keydown',e=>{
-  const k=e.key.toLowerCase(),m={arrowright:[1,0],arrowleft:[-1,0],arrowup:[0,-1],arrowdown:[0,1],d:[1,0],a:[-1,0],w:[0,-1],s:[0,1]};
-  const v=m[k];if(!v)return;e.preventDefault();
-  if(v[0]!==-dir[0]||v[1]!==-dir[1])next=v; // no reverse
+  const k=e.key.toLowerCase();
+  if(k=='r'||k=='enter'){if(!alive||k=='r')reset();return}
+  const m={arrowright:[1,0],arrowleft:[-1,0],arrowup:[0,-1],arrowdown:[0,1],d:[1,0],a:[-1,0],w:[0,-1],s:[0,1]},v=m[k];
+  if(!v||!alive)return;e.preventDefault();
+  if(v[0]!==-next[0]||v[1]!==-next[1])next=v;
 });
-setInterval(()=>{dir=next;out.textContent=names[dir];draw()},100);
-draw();
+reset();
 </script>
