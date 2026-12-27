@@ -1,4 +1,4 @@
-# NeuroShrink
+# gameBotTest
 
 An experimental project investigating **how small a neural network can become while still performing a learned task**, using Snake as the testbed.
 
