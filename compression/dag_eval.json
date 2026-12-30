@@ -1,0 +1,44 @@
+{
+  "20": {
+    "mean": 23.65,
+    "median": 9.0,
+    "ge50": 20.0,
+    "ge100": 2.5,
+    "ge200": 0.0,
+    "wall": 5,
+    "self": 8,
+    "timeout": 187,
+    "won": 0,
+    "params": 423,
+    "bytes_int8": 456,
+    "bytes_int4": 256
+  },
+  "24": {
+    "mean": 165.525,
+    "median": 144.0,
+    "ge50": 92.0,
+    "ge100": 67.0,
+    "ge200": 40.5,
+    "wall": 9,
+    "self": 80,
+    "timeout": 111,
+    "won": 0,
+    "params": 507,
+    "bytes_int8": 544,
+    "bytes_int4": 304
+  },
+  "28": {
+    "mean": 104.025,
+    "median": 72.0,
+    "ge50": 57.49999999999999,
+    "ge100": 43.5,
+    "ge200": 23.0,
+    "wall": 7,
+    "self": 48,
+    "timeout": 145,
+    "won": 0,
+    "params": 591,
+    "bytes_int8": 632,
+    "bytes_int4": 352
+  }
+}

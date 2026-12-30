@@ -1,0 +1,30 @@
+{
+  "compression/dag2_h16_s42.pt": {
+    "mean": 37.57,
+    "median": 23.0,
+    "ge50": 27.500000000000004,
+    "ge100": 10.0,
+    "ge200": 1.0,
+    "wall": 3,
+    "self": 77,
+    "timeout": 120,
+    "won": 0,
+    "params": 339,
+    "bytes_int8": 368,
+    "bytes_int4": 208
+  },
+  "compression/dag2_h16_s7.pt": {
+    "mean": 41.785,
+    "median": 43.0,
+    "ge50": 37.5,
+    "ge100": 0.5,
+    "ge200": 0.0,
+    "wall": 8,
+    "self": 23,
+    "timeout": 169,
+    "won": 0,
+    "params": 339,
+    "bytes_int8": 368,
+    "bytes_int4": 208
+  }
+}
