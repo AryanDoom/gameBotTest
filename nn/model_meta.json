@@ -1,0 +1,36 @@
+{
+  "input_size": 17,
+  "hidden_size": 32,
+  "output_size": 3,
+  "params": 675,
+  "teacher": "hamiltonian-cycle + safe shortcuts",
+  "train_seeds": [
+    1000,
+    1099
+  ],
+  "val_seeds": [
+    1100,
+    1119
+  ],
+  "train_frames": 800000,
+  "val_frames": 160000,
+  "episode_ticks": 8000,
+  "epochs": 100,
+  "batch": 1024,
+  "lr": 0.003,
+  "seed": 42,
+  "dagger_rounds": 2,
+  "dagger_frames": 3773986,
+  "dagger_agreement_before_retrain": [
+    0.9890171881608762,
+    0.9947922576446232
+  ],
+  "total_frames": 4573986,
+  "best_val_acc": 0.9968937039375305,
+  "last": {
+    "epoch": 100,
+    "train_acc": 0.9975194334983826,
+    "val_acc": 0.9965749979019165,
+    "val_loss": 0.009561065584421158
+  }
+}

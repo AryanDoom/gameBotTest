@@ -121,14 +121,6 @@ impl Game {
         self.snake.len()
     }
 
-    pub fn is_playing(&self) -> bool {
-        self.status == Status::Playing
-    }
-
-    pub fn is_over(&self) -> bool {
-        self.status != Status::Playing
-    }
-
     pub fn set_direction(&mut self, direction: Direction) -> bool {
         if self.status != Status::Playing {
             return false;
