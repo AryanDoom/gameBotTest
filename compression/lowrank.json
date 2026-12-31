@@ -1,0 +1,35 @@
+{
+  "lowrank_w1_r16": {
+    "mean": 19.19,
+    "median": 17.0,
+    "ge50": 4.0,
+    "ge100": 0.0,
+    "ge200": 0.0,
+    "wall": 0,
+    "self": 7,
+    "timeout": 193,
+    "won": 0
+  },
+  "lowrank_w1_r8": {
+    "mean": 0.42,
+    "median": 0.0,
+    "ge50": 0.0,
+    "ge100": 0.0,
+    "ge200": 0.0,
+    "wall": 0,
+    "self": 8,
+    "timeout": 192,
+    "won": 0
+  },
+  "lowrank_w1_r4": {
+    "mean": 0.015,
+    "median": 0.0,
+    "ge50": 0.0,
+    "ge100": 0.0,
+    "ge200": 0.0,
+    "wall": 26,
+    "self": 0,
+    "timeout": 174,
+    "won": 0
+  }
+}

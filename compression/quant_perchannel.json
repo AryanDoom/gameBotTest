@@ -1,0 +1,29 @@
+{
+  "orig_int8_perchannel": {
+    "mean": 11.835,
+    "median": 7.0,
+    "ge50": 3.5000000000000004,
+    "ge100": 0.0,
+    "ge200": 0.0,
+    "wall": 84,
+    "self": 16,
+    "timeout": 100,
+    "won": 0
+  },
+  "orig_int4_perchannel": {
+    "mean": 0.075,
+    "median": 0.0,
+    "ge50": 0.0,
+    "ge100": 0.0,
+    "ge200": 0.0,
+    "wall": 85,
+    "self": 1,
+    "timeout": 114,
+    "won": 0
+  },
+  "bytes": {
+    "int8_perchannel_total": 852,
+    "int4_perchannel_total": 532,
+    "fp16_total": 1352
+  }
+}
