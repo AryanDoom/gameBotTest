@@ -10,6 +10,7 @@ def ev(h):
     return h, {k:v for k,v in r.items() if k!='rows'}
 
 if __name__=='__main__':
+    # play() is slow pure python, pool runs the two evals in parallel
     with cf.ProcessPoolExecutor(max_workers=3) as ex:
         for h,rec in ex.map(ev,[12,16]):
             print(h,rec,flush=True)

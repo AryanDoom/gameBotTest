@@ -4,7 +4,9 @@ use snake_engine::{
     Direction, Game, Point, Status, StepResult, BOARD_WIDTH, CELL_COUNT,
 };
 
+// stops a runaway game looping forever, hitting this just counts as Timeout
 const MAX_TICKS: u32 = 20000;
+// same LCG constants as the engine so this file needs no extra rng crate
 const RNG_MULT: u64 = 6364136223846793005;
 const RNG_INC: u64 = 1442695040888963407;
 
@@ -41,6 +43,7 @@ fn blocks(g: &Game, d: Direction) -> (Point, bool) {
     (n, eating)
 }
 
+// same tail rule as engine step(), tail only blocks when this move eats
 fn safe(g: &Game, d: Direction) -> bool {
     let (n, eating) = blocks(g, d);
     if !n.on_board() {
@@ -64,6 +67,7 @@ fn blocked_grid(g: &Game, d: Direction) -> [bool; CELL_COUNT] {
     blocked
 }
 
+// bfs distance to the apple, snake cells in blocked are treated as walls
 fn bfs_dist(from: Point, to: Point, blocked: &[bool; CELL_COUNT]) -> Option<i32> {
     let mut dist = [-1i32; CELL_COUNT];
     let mut queue = std::collections::VecDeque::new();
@@ -92,6 +96,7 @@ fn bfs_dist(from: Point, to: Point, blocked: &[bool; CELL_COUNT]) -> Option<i32>
     None
 }
 
+// flood fill count of open cells reachable from the new head, more room usually means safer
 fn flood_area(from: Point, blocked: &[bool; CELL_COUNT]) -> i32 {
     let mut seen = [false; CELL_COUNT];
     let mut stack = vec![from];
@@ -116,6 +121,7 @@ fn flood_area(from: Point, blocked: &[bool; CELL_COUNT]) -> i32 {
     count
 }
 
+// tuple sorts best first: reachable/eating, then -dist so closer wins, then open area
 fn move_score(g: &Game, d: Direction) -> Option<(i32, i32, i32)> {
     if !safe(g, d) {
         return None;
@@ -137,6 +143,7 @@ fn choose(agent: &str, g: &Game, rng: &mut Rng) -> Direction {
     let dirs = legal(g);
     match agent {
         "random" => dirs[rng.below(dirs.len())],
+        // greedy only looks at manhattan distance to the apple, ties chosen randomly
         "greedy" => {
             let safe_dirs: Vec<Direction> = dirs.iter().copied().filter(|&d| safe(g, d)).collect();
             let pool = if safe_dirs.is_empty() { dirs } else { safe_dirs };
@@ -159,6 +166,7 @@ fn choose(agent: &str, g: &Game, rng: &mut Rng) -> Direction {
             }
             choices[rng.below(choices.len())]
         }
+        // pathfinder scores every legal move with move_score and breaks ties randomly
         "pathfinder" => {
             let mut best: Option<(i32, i32, i32)> = None;
             let mut choices = Vec::new();
@@ -180,6 +188,7 @@ fn choose(agent: &str, g: &Game, rng: &mut Rng) -> Direction {
                     }
                 }
             }
+            // nothing scored safe, fall back to any legal move
             if choices.is_empty() {
                 dirs[rng.below(dirs.len())]
             } else {
@@ -192,6 +201,7 @@ fn choose(agent: &str, g: &Game, rng: &mut Rng) -> Direction {
 
 fn play(agent: &str, seed: u64) -> (u32, u32, &'static str, u64) {
     let mut g = Game::new(seed);
+    // xor keeps agent picks on a separate rng stream from the engine apple rng
     let mut rng = Rng(seed ^ 0x9E37_79B9_7F4A_7C15);
     let mut ticks = 0u32;
     let mut status = "Timeout";

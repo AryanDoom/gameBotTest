@@ -15,6 +15,7 @@ def eval_file(path, label, out, outpath):
     rec['bytes_int4']=export_bytes(w1,b1,w2,b2,'int4')[0]
     out[label]=rec
     print(f"{label}: params={rec['params']} mean={rec['mean']:.1f} med={rec['median']:.0f} ge50={rec['ge50']:.1f}% ge100={rec['ge100']:.1f}% int8={rec['bytes_int8']}B int4={rec['bytes_int4']}B secs={dt}", flush=True)
+    # dump after each file so partial results arent lost if the run gets killed
     json.dump(out, open(outpath,'w'), indent=2)
     return rec
 

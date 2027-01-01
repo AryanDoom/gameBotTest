@@ -8,6 +8,7 @@ pub const START_X: i32 = 10;
 pub const START_Y: i32 = 10;
 pub const SCORE_PER_APPLE: u32 = 1;
 pub const DEFAULT_SEED: u64 = 0x5EED_5EED_5EED_5EED;
+// LCG rng, wrapping math below keeps it simple and seed-deterministic
 const RNG_MULTIPLIER: u64 = 6364136223846793005;
 const RNG_INCREMENT: u64 = 1442695040888963407;
 
@@ -121,10 +122,13 @@ impl Game {
         self.snake.len()
     }
 
+    // pending_direction is just queued input, step() applies it once per tick
+    // check against current direction, not pending, so two turns in one tick can't sneak in a 180
     pub fn set_direction(&mut self, direction: Direction) -> bool {
         if self.status != Status::Playing {
             return false;
         }
+        // reversing into yourself would be instant death, so ignore it
         if direction == self.direction.opposite() {
             return false;
         }
@@ -145,6 +149,7 @@ impl Game {
             return StepResult::HitWall;
         }
         let eating = self.apple == Some(next);
+        // tail cell frees up this tick unless eating, so only count it as blocking when eating
         let blocking_len = if eating {
             self.snake.len()
         } else {
@@ -177,6 +182,7 @@ impl Game {
         self.rng_state
     }
 
+    // pick from free cells only, no free cells left means the snake filled the board and won
     fn spawn_apple(&mut self) {
         let mut free: Vec<Point> = Vec::new();
         for y in 0..BOARD_HEIGHT {

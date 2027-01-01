@@ -16,8 +16,10 @@ def ev(h):
 if __name__=='__main__':
     hs=[int(x) for x in sys.argv[1:]] or [20,24,28]
     out={}
+    # resume from whats already there, only the missing h values get added
     if os.path.exists('compression/dag_eval.json'):
         out=json.load(open('compression/dag_eval.json'))
+    # pool because each 200-seed eval takes a while on its own
     with cf.ProcessPoolExecutor(max_workers=3) as ex:
         for h,rec in ex.map(ev,hs):
             out[str(h)]=rec

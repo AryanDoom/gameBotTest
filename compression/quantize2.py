@@ -26,9 +26,11 @@ if __name__=='__main__':
     q1,_=quant_int4(w1); q2,_=quant_int4(w2); jobs.append((f'{tag}_int4', q1,b1,q2,b2))
     q1,_=quant_ternary(w1); q2,_=quant_ternary(w2); jobs.append((f'{tag}_ternary', q1,b1,q2,b2))
     out={}
+    # each dtype needs a full 200-seed play(), pool keeps it moving
     with cf.ProcessPoolExecutor(max_workers=3) as ex:
         for name,rec in ex.map(ev,jobs):
             out[name]=rec; print(name,rec,flush=True)
+    # entropy/zlib below is a rough floor if the int8 weights ever get entropy coded
     # codebook / entropy sizing
     w1s,b1s,w2s,b2s = load_pt(src)
     qq1,s1=quant_int8(w1s); qq2,s2=quant_int8(w2s)

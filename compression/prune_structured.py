@@ -12,6 +12,7 @@ def importance(w1,w2):
 def prune_to(w1,b1,w2,b2, target_h):
     imp=importance(w1,w2)
     keep=np.argsort(-imp)[:target_h]
+    # sort keep so neuron order stays put, easier to compare weights after pruning
     keep=np.sort(keep)
     return w1[keep].copy(), b1[keep].copy(), w2[:,keep].copy(), b2.copy(), keep
 
@@ -50,6 +51,7 @@ if __name__=='__main__':
         res[str(target)]={'params':17*target+target+3*target+3,'val_acc':best,'secs':round(time.time()-t0,1)}
         print(f'pruned h={target} val={best:.4f} secs={res[str(target)]["secs"]}',flush=True)
         json.dump(res,open('compression/prune_sweep.json','w'),indent=2)
+        # next step prunes from these fine-tuned weights, iterative not one-shot
         cur=(bs['0.weight'].numpy().astype(np.float32), bs['0.bias'].numpy().astype(np.float32),
              bs['2.weight'].numpy().astype(np.float32), bs['2.bias'].numpy().astype(np.float32))
     print('DONE')

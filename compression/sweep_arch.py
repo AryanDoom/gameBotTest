@@ -22,6 +22,7 @@ def fit(h, seed=42, epochs=EPOCHS, xt_=None, yt_=None, init=None):
         for i in range(0,n,BATCH):
             idx=perm[i:i+BATCH]; opt.zero_grad()
             lossf(m(xtu[idx]), ytu[idx]).backward(); opt.step()
+        # only check val every 20 epochs, cheaper and still catches the good checkpoints
         if ep==epochs-1 or (ep+1)%20==0:
             m.eval()
             with torch.no_grad():
@@ -30,6 +31,7 @@ def fit(h, seed=42, epochs=EPOCHS, xt_=None, yt_=None, init=None):
     return m, best, beststate
 os.makedirs('compression', exist_ok=True)
 results={}
+# same data and epochs for every h, so hidden size is the only thing changing
 for h in [4,6,8,10,12,16,24,32]:
     t0=time.time(); m,best,bs = fit(h)
     params = 17*h+h+h*3+3

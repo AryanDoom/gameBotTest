@@ -7,6 +7,7 @@ START_X = 10
 START_Y = 10
 CELL_COUNT = BOARD_WIDTH * BOARD_HEIGHT
 SCORE_PER_APPLE = 1
+# same LCG as the Rust engine, has to match exactly or seeds and parity checks drift
 RNG_MULT = 6364136223846793005
 RNG_INC = 1442695040888963407
 MASK = (1 << 64) - 1
@@ -55,8 +56,10 @@ class Game:
             self.apple = None
             self.status = WON
             return
+        # pick from free cells only, so the apple never spawns on the snake
         self.apple = free[self.next_random() % len(free)]
 
+    # turns go to pending and apply on step, a direct reversal is just ignored
     def set_direction(self, d):
         if self.status != PLAYING:
             return False
@@ -72,6 +75,7 @@ class Game:
         if nx < 0 or ny < 0 or nx >= BOARD_WIDTH or ny >= BOARD_HEIGHT:
             return False
         eating = self.apple == (nx, ny)
+        # tail cell is ok to enter since it vacates this tick, unless eating grows the snake
         limit = len(self.snake) if eating else len(self.snake) - 1
         for i in range(limit):
             if self.snake[i] == (nx, ny):
@@ -123,6 +127,7 @@ def _idx(p):
     return p[1] * BOARD_WIDTH + p[0]
 
 
+# same tail-vacating rule as safe(), whole body blocks when the move eats
 def _blocked_grid(g, d):
     dx, dy = DIRS[d]
     nx, ny = g.snake[0][0] + dx, g.snake[0][1] + dy
@@ -182,6 +187,7 @@ def _flood_area(start, blocked):
     return count
 
 
+# pathfinder scoring: can still reach the apple first, then closer, then more open space
 def move_score(g, d):
     if not g.safe(d):
         return None
@@ -200,6 +206,7 @@ def move_score(g, d):
     return (1, -dist, area)
 
 
+# dumb baseline, just shrink manhattan distance to the apple with no lookahead
 def greedy_action(g, rng):
     dirs = legal_dirs(g)
     safe_dirs = [d for d in dirs if g.safe(d)]
@@ -241,6 +248,7 @@ def pathfinder_choice(g, rng):
 
 def play(agent, seed, max_ticks=20000):
     g = Game(seed)
+    # separate rng for tie breaks so agent choices dont shift where apples spawn
     rng = Rng(seed ^ 0x9E3779B97F4A7C15)
     ticks = 0
     status = "Timeout"
@@ -267,6 +275,7 @@ def play(agent, seed, max_ticks=20000):
     return g.score, ticks, status
 
 
+# parity check against the Rust survey csv, score and ticks should match exactly
 if __name__ == "__main__":
     import csv
     import sys

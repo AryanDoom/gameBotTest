@@ -5,6 +5,7 @@ import numpy as np
 import concurrent.futures as cf
 from common import play, load_pt
 
+# one scale per output row, costs more bytes but each row uses its own range
 def quant_per_out_channel_int8(w):
     # scale per output row
     s=np.max(np.abs(w),axis=1,keepdims=True)/127.0
@@ -33,6 +34,7 @@ if __name__=='__main__':
     out={}
     if __import__('os').path.exists('compression/quant_perchannel.json'):
         out=json.load(open('compression/quant_perchannel.json'))
+    # 2 workers is enough, play() mostly burns cpu
     with cf.ProcessPoolExecutor(max_workers=2) as ex:
         for name,rec in ex.map(ev,jobs):
             out[name]=rec; print(name,rec,flush=True)

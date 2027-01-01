@@ -6,6 +6,7 @@ from common import play, load_pt, params, quant_int8, quant_int4, quant_ternary,
 
 # unstructured magnitude pruning on h32 reference (post-hoc, no retrain) + sparsity bytes via CSR-ish encoding
 # CSR estimate: nnz values (1B int8 or 4B fp32) + nnz indices. Indices: for w1 (h x 17) index < 2 bytes; use 2B/index + row ptrs negligible.
+# magnitude pruning, zero the smallest frac by threshold, no retrain after
 def prune_weights(w, frac):
     if frac<=0: return w.copy(), 0.0
     thr=np.quantile(np.abs(w), frac)
@@ -18,6 +19,7 @@ def csr_bytes(w1,w2, val_bytes=1):
 
 w1,b1,w2,b2 = load_pt('compression/arch_h32.pt')
 out={}
+# post-hoc on h32 only, biases untouched so the drop is just from pruning
 for frac in [0.3,0.5,0.7,0.85,0.9]:
     pw1,_=prune_weights(w1,frac); pw2,_=prune_weights(w2,frac)
     r=play(pw1,b1,pw2,b2)

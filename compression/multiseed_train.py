@@ -27,9 +27,12 @@ if __name__=='__main__':
     xv=torch.tensor(base['val_x'],device=dev); yv=torch.tensor(base['val_y'],device=dev)
     res={}
     if os.path.exists('compression/dag1_multiseed.json'): res=json.load(open('compression/dag1_multiseed.json'))
+    # same data every run, only the seed changes
     for h in [20,24,28,32]:
+        # 3 seeds per h to see the spread, not just the best val acc
         for s in [1,2,3]:
             outp=f'compression/dag1_h{h}_s{s}.pt'
+            # skip finished ones, this loop gets restarted a lot
             if os.path.exists(outp): print('skip',outp,flush=True); continue
             t0=time.time(); best,bs=fit(h,xt,yt,xv,yv,seed=s)
             torch.save(bs,outp)

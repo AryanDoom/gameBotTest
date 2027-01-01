@@ -13,6 +13,7 @@ from features import action_dir
 from cycle import CYCLE, CYCLE_INDEX
 
 
+# the teacher we imitate: stay on the cycle, only shortcut if it cant trap the snake
 class HamiltonianTeacher:
     def __init__(self):
         self.order = CYCLE
@@ -34,6 +35,7 @@ class HamiltonianTeacher:
             apple_dist = (self.index[apple] - head_i) % CELL_COUNT
             if apple_dist == 0:
                 apple_dist = CELL_COUNT
+        # never jump past the tail (would trap the body) or past the apple (would overshoot it)
         limit_dist = min(to_tail, apple_dist)
         best_rel = None
         best_dist = 0
@@ -48,6 +50,7 @@ class HamiltonianTeacher:
             if dist == 0 or dist > limit_dist:
                 continue
             is_apple = n == apple
+            # tail is the only body cell we can land on, and only because it moves away
             if n in snake_set:
                 if is_apple:
                     continue
@@ -62,6 +65,7 @@ class HamiltonianTeacher:
             return action_dir(g.direction, best_rel)
         return self.fallback(g)
 
+    # no safe cycle move found, bail out to the pathfinder scoring instead
     def fallback(self, g):
         from snake_env import move_score
 
@@ -102,6 +106,7 @@ def play_hamiltonian(seed, max_ticks=20000):
     return g.score, ticks, status
 
 
+# quick teacher sanity check over seeds 0..n-1
 if __name__ == "__main__":
     import sys
     import time

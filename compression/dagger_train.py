@@ -9,12 +9,14 @@ from common import load_pt
 
 dev=torch.device('cuda')
 CACHE='compression/dagger_from_h32.npz'
+# dagger: student drives the game, teacher just labels the states the student gets into
 def collect():
     if os.path.exists(CACHE):
         d=np.load(CACHE); return d['x'], d['y']
     w1,b1,w2,b2 = load_pt('nn/model.pt')
     teacher=HamiltonianTeacher(); xs=[]; ys=[]
     t0=time.time()
+    # seeds 2000+ on purpose, keeps this out of the 0-199 eval set
     for seed in range(2000,2100):
         g=Game(seed); ticks=0
         while g.status==PLAYING and ticks<20000:
@@ -45,6 +47,7 @@ def fit(h, xt, yt, xv, yv, seed=42, epochs=60):
     return best,bs
 
 def main():
+    # base dataset plus dagger states, labels are all from the teacher
     dx,dy = collect()
     base=np.load('nn/dataset_v3.npz')
     allx=np.concatenate([base['train_x'],dx]); ally=np.concatenate([base['train_y'],dy])

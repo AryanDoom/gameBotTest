@@ -35,6 +35,7 @@ DAGGER_EPISODES = 100
 DAGGER_MAX_TICKS = 20000
 
 
+# teacher rollouts, features before each move and the teachers relative action as the label
 def record(seed_start, count, ticks_cap):
     teacher = HamiltonianTeacher()
     xs = []
@@ -52,6 +53,7 @@ def record(seed_start, count, ticks_cap):
     return np.asarray(xs, dtype=np.float32), np.asarray(ys, dtype=np.int64)
 
 
+# cache the teacher data, regenerating it is slow and the seeds/splits below pin what it covers
 def load_dataset():
     if os.path.exists(CACHE):
         data = np.load(CACHE)
@@ -133,10 +135,12 @@ def fit_model(xt, yt, xv, yv, device, epochs=EPOCHS):
                     k: v.detach().cpu().clone()
                     for k, v in model.state_dict().items()
                 }
+    # keep the best-val epoch weights, later epochs tend to just overfit the teacher
     model.load_state_dict(best_state)
     return model, best_acc, last, best_state
 
 
+# pull weights out as plain arrays so dagger rollouts and eval can run without torch
 def numpy_weights(model):
     layers = list(model)
     w1 = layers[0].weight.detach().cpu().numpy()
@@ -153,6 +157,7 @@ def policy_rel(w1, b1, w2, b2, x):
     return int(np.argmax(logits))
 
 
+# dagger: let the nn drive, but label visited states with the teacher so it learns its own mistakes
 def dagger_collect(model, seed_start, count, ticks_cap):
     w1, b1, w2, b2 = numpy_weights(model)
     teacher = HamiltonianTeacher()
@@ -175,6 +180,7 @@ def dagger_collect(model, seed_start, count, ticks_cap):
     return np.asarray(xs, dtype=np.float32), np.asarray(ys, dtype=np.int64)
 
 
+# seeds are kept apart on purpose: train 1000+, val 1100+, dagger 2000+, eval 0-199, no overlap
 def main():
     np.random.seed(SEED)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -203,12 +209,14 @@ def main():
             f"dagger round {rnd}: {len(dx)} frames from seeds {DAGGER_SEED_START}-{DAGGER_SEED_START + DAGGER_EPISODES - 1}, agreement={agree:.3f}, {round(time.time() - t0, 1)}s",
             flush=True,
         )
+        # fold dagger frames into the training set and refit from scratch each round
         all_x = np.concatenate([all_x, dx])
         all_y = np.concatenate([all_y, dy])
         xt = torch.tensor(all_x, device=device)
         yt = torch.tensor(all_y, device=device)
         model, best_acc, last, best_state = fit_model(xt, yt, xv, yv, device)
         print(f"after dagger round {rnd} best_val_acc: {best_acc:.4f}", flush=True)
+    # save the best state dict, not the final epoch weights
     torch.save(best_state, MODEL_PATH)
     params = sum(p.numel() for p in model.parameters())
     meta = {

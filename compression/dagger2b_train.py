@@ -23,6 +23,7 @@ def fit(h, xt, yt, xv, yv, seed=42, epochs=60):
             if acc>best: best=acc; bs={k:v.detach().cpu().clone() for k,v in m.state_dict().items()}
     return best,bs
 
+# same idea as dagger2 but takes any checkpoint path, student drives and teacher labels
 def collect_self_from(path, h, cache, seed_start, count=100):
     if os.path.exists(cache):
         d=np.load(cache); return d['x'], d['y']
@@ -50,8 +51,10 @@ if __name__=='__main__':
         allx=np.concatenate([base['train_x'], d1['x'], sx]); ally=np.concatenate([base['train_y'], d1['y'], sy])
         print(f'h={h} combined {allx.shape}',flush=True)
         xt=torch.tensor(allx,device=dev); yt=torch.tensor(ally,device=dev)
+        # two seeds again so a lucky init doesnt look like a real win
         for s in [42,7]:
             outp=f'compression/dag2_h{h}_s{s}.pt'
+            # resume-friendly, dont retrain ones that already finished
             if os.path.exists(outp): print('skip exists',outp,flush=True); continue
             t0=time.time(); best,bs=fit(h,xt,yt,xv,yv,seed=s)
             torch.save(bs,outp)

@@ -16,7 +16,9 @@ def ev(path):
 if __name__=='__main__':
     paths=sys.argv[1:]
     out={}
+    # keep appending to dag2_eval.json instead of overwriting earlier runs
     if os.path.exists('compression/dag2_eval.json'): out=json.load(open('compression/dag2_eval.json'))
+    # parallel workers, the 200-seed play() calls are the slow part
     with cf.ProcessPoolExecutor(max_workers=3) as ex:
         for path,rec in ex.map(ev,paths):
             out[path]=rec; print(path,rec,flush=True)

@@ -1,6 +1,7 @@
 from snake_env import BOARD_WIDTH, BOARD_HEIGHT
 
 
+# hamiltonian cycle over the whole 20x20 board, column 0 is the way back down
 def build_cycle():
     order = []
     for y in range(BOARD_HEIGHT):

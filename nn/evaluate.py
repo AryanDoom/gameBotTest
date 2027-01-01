@@ -30,6 +30,7 @@ BUCKETS = [(0, 0), (1, 4), (5, 9), (10, 19), (20, 49), (50, 99), (100, 199), (20
 THRESHOLDS = [1, 10, 25, 50, 100, 200]
 
 
+# run inference in numpy only, no torch needed and matches how the model would ship
 def load_numpy_model():
     model = make_model()
     state = torch.load(MODEL_PATH, map_location="cpu")
@@ -43,6 +44,7 @@ def load_numpy_model():
     return w1, b1, w2, b2
 
 
+# same relu forward pass as train.py, duplicated on purpose so eval doesnt need torch running
 def play_nn(w1, b1, w2, b2, seed):
     g = Game(seed)
     ticks = 0
@@ -81,6 +83,7 @@ def stdev(xs):
     return (sum((x - m) ** 2 for x in xs) / max(1, len(xs) - 1)) ** 0.5
 
 
+# percentile by linear interpolation between neighbouring sorted values
 def pct(sorted_xs, p):
     i = (len(sorted_xs) - 1) * p / 100.0
     lo = int(np.floor(i))
@@ -115,12 +118,14 @@ def summarize(games):
     }
 
 
+# eval seeds 0-199 are shared with the survey so nn/teacher/baselines compare on identical games
 def main():
     meta = json.load(open(META_PATH))
     w1, b1, w2, b2 = load_numpy_model()
     games = {a: [] for a in AGENTS}
     with open(RAW_SURVEY) as f:
         for row in csv.DictReader(f):
+            # reuse the rust survey rows for the old agents instead of rerunning them
             if int(row["seed"]) < EVAL_SEEDS:
                 games[row["agent"]].append(
                     {

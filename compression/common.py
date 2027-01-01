@@ -5,6 +5,7 @@ import numpy as np
 from features import action_dir, features
 from snake_env import Game, PLAYING
 
+# 200 seeds by default so every model gets scored on the same games
 def play(w1,b1,w2,b2, seeds=range(200), max_ticks=20000):
     rows=[]
     for seed in seeds:
@@ -50,6 +51,7 @@ def export_bytes(w1,b1,w2,b2, mode, extra=None):
         n=w1.size+w2.size
         return len(hdr)+8+math.ceil(n/2)+(b1.size+b2.size)*2, None
     raise ValueError(mode)
+# per-tensor scale from max abs, biases are kept fp16 elsewhere so they dont eat the error budget
 def quant_int8(w):
     s=float(np.max(np.abs(w)))/127.0 if np.max(np.abs(w))>0 else 1.0
     q=np.clip(np.round(w/s),-127,127).astype(np.int8)

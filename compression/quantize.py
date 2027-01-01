@@ -10,6 +10,7 @@ def ev(name, w1,b1,w2,b2):
     print(f"{name}: mean={rec['mean']:.1f} med={rec['median']:.0f} ge50={rec['ge50']:.1f}% ge100={rec['ge100']:.1f}% wall={rec['wall']} self={rec['self']} bytes_fp32={export_bytes(w1,b1,w2,b2,'fp32')[0]} int8={export_bytes(w1,b1,w2,b2,'int8')[0]} int4={export_bytes(w1,b1,w2,b2,'int4')[0]}", flush=True)
     return rec
 
+# biases stay fp32 here, only weights get quantized so its just the weight error showing
 out={}
 for h in [32]:
     w1,b1,w2,b2 = load_pt(f'compression/arch_h{h}.pt')
@@ -21,6 +22,7 @@ for h in [32]:
     out[f'h{h}_int4']=ev(f'h{h}_int4',q1,b1,q2,b2)
     q1,s1=quant_ternary(w1); q2,s2=quant_ternary(w2)
     out[f'h{h}_ternary']=ev(f'h{h}_ternary',q1,b1,q2,b2)
+# entropy and zlib size on the int8 codes, rough idea of what entropy coding could save
 # codebook / entropy sizing on h32 int8 weights
 w1,b1,w2,b2 = load_pt('compression/arch_h32.pt')
 q1,s1=quant_int8(w1); q2,s2=quant_int8(w2)

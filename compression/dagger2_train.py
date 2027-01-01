@@ -9,11 +9,13 @@ from common import load_pt
 
 dev=torch.device('cuda')
 
+# second round, drive with the dag model itself so its own mistakes are what get labeled
 def collect_self(h, cache, seed_start=3000, count=100):
     if os.path.exists(cache):
         d=np.load(cache); return d['x'], d['y']
     w1,b1,w2,b2 = load_pt(f'compression/dag_h{h}.pt')
     teacher=HamiltonianTeacher(); xs=[]; ys=[]
+    # seed_start 3000 here, separate range from round 1 and from eval
     for seed in range(seed_start, seed_start+count):
         g=Game(seed); ticks=0
         while g.status==PLAYING and ticks<20000:
@@ -51,6 +53,7 @@ def main():
         allx=np.concatenate([base['train_x'], d1['x'], sx]); ally=np.concatenate([base['train_y'], d1['y'], sy])
         print(f'h={h} combined {allx.shape} self_frames={len(sx)}',flush=True)
         xt=torch.tensor(allx,device=dev); yt=torch.tensor(ally,device=dev)
+        # two seeds per h, val acc on its own is too noisy to trust
         for s in [42,7]:
             t0=time.time(); best,bs=fit(h,xt,yt,xv,yv,seed=s)
             torch.save(bs,f'compression/dag2_h{h}_s{s}.pt')
